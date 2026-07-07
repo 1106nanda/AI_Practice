@@ -1,0 +1,64 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: triorel-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-triorel_secret}
+      POSTGRES_DB: ${POSTGRES_DB:-triorel}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - triorel-network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: ../docker/backend.Dockerfile
+    container_name: triorel-backend
+    environment:
+      - DATABASE_URL=${DATABASE_URL:-postgresql://postgres:triorel_secret@postgres:5432/triorel?schema=public}
+      - PORT=${PORT:-5000}
+      - NODE_ENV=${NODE_ENV:-development}
+      - JWT_SECRET=${JWT_SECRET:-supersecret_jwt_key_replace_in_prod}
+      - FRONTEND_URL=${FRONTEND_URL:-http://localhost}
+    ports:
+      - "5000:5000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - triorel-network
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: ../docker/frontend.Dockerfile
+      args:
+        - REACT_APP_API_URL=${REACT_APP_API_URL:-/api/v1}
+    container_name: triorel-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - triorel-network
+
+networks:
+  triorel-network:
+    driver: bridge
+
+volumes:
+  postgres_data:

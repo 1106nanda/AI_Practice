@@ -1,0 +1,14 @@
+<svg width="500" height="140" viewBox="0 0 500 140" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="triorelGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F62FE"/>
+      <stop offset="100%" stop-color="#14B8A6"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(20,20)">
+    <polygon points="50,0 100,90 0,90" fill="url(#triorelGradient)"/>
+    <circle cx="50" cy="45" r="18" fill="#0B1120"/>
+  </g>
+  <text x="140" y="65" font-family="Inter, Arial" font-size="42" font-weight="700" fill="#FFFFFF">TRIOREL</text>
+  <text x="142" y="95" font-family="Inter, Arial" font-size="16" fill="#94A3B8">Technologies Private Limited</text>
+</svg>
